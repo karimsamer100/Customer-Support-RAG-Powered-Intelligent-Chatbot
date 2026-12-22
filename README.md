@@ -1,53 +1,25 @@
-# Customer Support RAG-Powered Intelligent Chatbot
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/dark/header.svg"><img src="docs/assets/light/header.svg" alt="Customer Support RAG: answers new questions from real past support cases. 123K cleaned support pairs, 20K cases in the index, 80% of unseen questions matched." width="100%"></picture>
 
-A cloud-deployed, production-oriented **Customer Support RAG Chatbot** that combines **Retrieval-Augmented Generation**, **FAISS vector search**, **SentenceTransformer embeddings**, **FastAPI**, **monitoring dashboard**, **feedback logging**, **evaluation reports**, Docker deployment, and lightweight MLOps utilities.
+A support chatbot that looks up how similar problems were handled before, then writes a reply from those cases. It covers the whole path: cleaning 123K real conversations, semantic search, LLM generation, a secured REST API, monitoring, user feedback and Docker deployment.
 
-The system answers customer support questions by retrieving similar historical support cases and using them as grounding context for LLM-based answer generation.
+<sub><code>Python</code> <code>FastAPI</code> <code>FAISS</code> <code>SentenceTransformers</code> <code>Pandas</code> <code>Docker</code> <code>Railway</code></sub>
 
----
+[How it works](#how-it-works) · [Example](#a-real-example) · [Results](#does-the-search-work) · [Monitoring](#monitoring) · [API](#api) · [Run it](#run-it) · [Docs](#documentation)
 
-## Live Deployment
+## How it works
 
-The chatbot API is deployed as a public cloud service on Railway.
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/dark/pipeline.svg"><img src="docs/assets/light/pipeline.svg" alt="A question passes an API key check, is embedded, searched in FAISS and filtered at 0.60 similarity. No match: it declines without calling the LLM. Match but LLM fails: it returns the closest past answer. Match and LLM works: it writes a new reply from up to five cases." width="100%"></picture>
 
-| Resource             | URL                                                             |
-| -------------------- | --------------------------------------------------------------- |
-| Public API Root      | https://support-rag-chatbot-production.up.railway.app           |
-| Health Check         | https://support-rag-chatbot-production.up.railway.app/health    |
-| Interactive API Docs | https://support-rag-chatbot-production.up.railway.app/docs      |
-| Monitoring Dashboard | https://support-rag-chatbot-production.up.railway.app/dashboard |
+An LLM on its own will answer anything, including things it knows nothing about. Here the retrieval step decides first:
 
-> Note: Protected endpoints such as `/ask`, `/feedback`, and `/metrics` require the `x-api-key` header.
+- **It knows when to stop.** If no past case scores at least 0.60, the bot says so and points to official support. The LLM is never called.
+- **It survives LLM failures.** On a timeout, an error or an empty reply, it returns the answer from the closest past case.
+- **It shows its evidence.** Every response includes the retrieved cases, their scores and the latency.
+- **It avoids private data.** The model is instructed not to ask for order numbers, addresses, phone numbers or payment details.
+- **It is not tied to one LLM.** Any provider with an OpenAI-compatible API works, set through environment variables.
 
----
-
-## Project Overview
-
-This project implements an intelligent customer support automation system using **Retrieval-Augmented Generation (RAG)**.
-
-Instead of relying only on the LLM’s general knowledge, the chatbot first retrieves semantically similar historical support cases from a vector database, then passes those retrieved cases to the LLM as context. This makes the generated answer more grounded, relevant, and aligned with real support data.
-
-The project includes:
-
-* Historical customer support data preprocessing
-* Exploratory data analysis
-* SentenceTransformer embeddings
-* FAISS semantic vector search
-* RAG-based answer generation
-* FastAPI REST API
-* API key security
-* Public cloud deployment
-* Monitoring dashboard
-* Feedback collection
-* Evaluation metrics and reports
-* Docker deployment
-* Railway deployment
-* Azure App Service deployment documentation
-* Lightweight MLOps and re-indexing scripts
-
----
-
-## Problem Statement
+<details>
+<summary><b>The problem it solves</b></summary>
 
 Customer support teams receive many repeated questions about orders, refunds, delivery delays, account issues, and product problems.
 
@@ -59,83 +31,12 @@ Manually answering these repeated questions can lead to:
 * Inconsistent support answers
 * Lower customer satisfaction
 
-This project addresses the problem by creating a chatbot that can retrieve relevant historical support cases and generate helpful answers automatically.
+The chatbot addresses this by retrieving relevant historical support cases and generating helpful answers automatically.
 
----
+</details>
 
-## Key Features
-
-* **RAG-powered support chatbot**
-* **Semantic retrieval** using FAISS
-* **SentenceTransformer embeddings** using `sentence-transformers/all-MiniLM-L6-v2`
-* **FastAPI REST API**
-* **Cloud deployment on Railway**
-* **Dockerized application**
-* **API key authentication**
-* **Monitoring dashboard**
-* **Request metrics endpoint**
-* **User feedback endpoint**
-* **Evaluation reports**
-* **BLEU-like and ROUGE-L scoring**
-* **Latency and retrieval tracking**
-* **Optional MLflow tracking helper**
-* **Manual re-indexing / retraining script**
-* **Support portal integration demo**
-* **Azure deployment documentation**
-
----
-
-## Milestone Coverage
-
-| Milestone   | Requirement                 | Project Status                                                |
-| ----------- | --------------------------- | ------------------------------------------------------------- |
-| Milestone 1 | Data ingestion              | Implemented using historical AmazonHelp support conversations |
-| Milestone 1 | Text preprocessing          | Implemented with cleaning and processed corpus generation     |
-| Milestone 1 | EDA                         | Implemented using notebooks and EDA outputs                   |
-| Milestone 1 | Processed corpus            | Available in `processed_data/`                                |
-| Milestone 1 | Preprocessing documentation | Available in `docs/preprocessing_pipeline.md`                 |
-| Milestone 2 | Vector store                | Implemented using FAISS                                       |
-| Milestone 2 | RAG pipeline                | Implemented using SentenceTransformer + FAISS + LLM           |
-| Milestone 2 | Evaluation                  | Implemented using `evaluate_rag.py` and `evaluation_results/` |
-| Milestone 2 | Optimization                | Similarity threshold, top-k retrieval, fallback handling      |
-| Milestone 3 | REST API                    | Implemented using FastAPI                                     |
-| Milestone 3 | Workflow integration        | Demo support portal included                                  |
-| Milestone 3 | Security                    | Implemented using `x-api-key` authentication                  |
-| Milestone 3 | Deployment                  | Deployed publicly on Railway; Azure deployment guide included |
-| Milestone 4 | MLflow tracking             | Optional helper implemented in `mlflow_tracking.py`           |
-| Milestone 4 | Monitoring dashboard        | Implemented through `/dashboard`                              |
-| Milestone 4 | Accuracy/latency monitoring | Implemented through `/metrics` and evaluation reports         |
-| Milestone 4 | User satisfaction tracking  | Implemented through `/feedback`                               |
-| Milestone 4 | Retraining mechanism        | Manual re-indexing implemented using `refresh_index.py`       |
-| Milestone 5 | Final documentation         | README and docs folder included                               |
-| Milestone 5 | Demo presentation outline   | Included in `PRESENTATION_OUTLINE.md`                         |
-| Milestone 5 | Business KPI impact         | Included in `docs/business_kpi_impact.md`                     |
-
----
-
-## System Architecture
-
-```text
-User Question
-    ↓
-FastAPI REST API
-    ↓
-SentenceTransformer Query Embedding
-    ↓
-FAISS Vector Search
-    ↓
-Top-K Retrieved Support Cases
-    ↓
-Prompt Construction
-    ↓
-LLM Generation
-    ↓
-Final Answer + Retrieved Evidence + Monitoring Metadata
-```
-
----
-
-## Technology Stack
+<details>
+<summary><b>Technology stack</b></summary>
 
 | Layer           | Tools                                               |
 | --------------- | --------------------------------------------------- |
@@ -151,32 +52,90 @@ Final Answer + Retrieved Evidence + Monitoring Metadata
 | Cloud Readiness | Azure App Service documentation                     |
 | MLOps           | Optional MLflow helper, re-indexing script          |
 
----
+</details>
 
-## Dataset
+## A real example
 
-The project uses historical customer support conversations filtered for **AmazonHelp** support interactions.
+These are actual search results from the index in this repo. Replies are shortened.
 
-Main dataset files:
+**"My package says delivered but I never received it"**
 
-| File                                          | Description                                       |
-| --------------------------------------------- | ------------------------------------------------- |
-| `amazon_final_data.csv`                       | Filtered AmazonHelp support question-answer pairs |
-| `processed_data/processed_amazon_support.csv` | Cleaned and processed support corpus              |
-| `vector_store/metadata.csv`                   | Metadata used for retrieval                       |
-| `vector_store/faiss_index.bin`                | FAISS vector index                                |
+| Score | Closest past question | How support replied |
+| --: | :-- | :-- |
+| **0.83** | can u tell me why my package says delivered yet I haven't received? | I'm sorry to hear you can't locate your parcel! Here's a link to our Help page for this situation |
+| **0.78** | Had a package scheduled for delivery today and it didn't come I'm not happy | I'm sorry your shipment hasn't arrived; what is the latest status on the order |
+| **0.76** | Hello, I have not received a delivery even though it states it has been delivered! | What day was the item scheduled to be delivered? Who was the courier? |
 
-Dataset summary:
+**"What is the capital of France?"** The closest case scores only **0.47**, so the bot declines instead of guessing.
 
-* Filtered AmazonHelp dataset: approximately **123k support pairs**
-* Processed corpus: approximately **123k cleaned rows**
-* Current FAISS index metadata: **20,000 indexed rows** for demo/runtime efficiency
+## Does the search work?
 
-> The current implementation focuses mainly on historical customer support conversations. FAQ, product manual, and full knowledge base ingestion are documented as future enhancements.
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/dark/retrieval.svg"><img src="docs/assets/light/retrieval.svg" alt="Histogram of the closest-case similarity for 2,000 unseen questions. 80% score 0.60 or higher, 20% are declined." width="100%"></picture>
 
----
+The index holds 20,000 of the 123,023 cleaned cases, so the rest can test it. On 2,000 random questions that are not in the index:
 
-## Data Preprocessing
+| Measure | Result |
+| :-- | --: |
+| Questions with a match at 0.60 or higher | **79.9%** |
+| Median similarity of the closest case | **0.69** |
+| Closest case is about the same topic | **66.0%** (17.5% by chance) |
+| FAISS search time per question, on CPU | **under 1 ms** |
+
+This measures the search step only, not the quality of the LLM's replies. Topics come from keyword rules, and the topic score uses the 1,547 questions whose topic is not "other". Search time excludes embedding the question and calling the LLM.
+
+<details>
+<summary><b>Results by topic</b></summary>
+
+| Topic | Questions | Has a match | Closest case has the same topic |
+| :-- | --: | --: | --: |
+| Delivery and shipping | 575 | 92.2% | 77.7% |
+| General support | 368 | 76.6% | 58.7% |
+| Account and Prime | 236 | 88.1% | 63.6% |
+| Refunds and returns | 218 | 83.9% | 65.1% |
+| Devices and apps | 127 | 69.3% | 50.4% |
+| Damaged or missing | 23 | 73.9% | 8.7% |
+| Other | 453 | 63.8% | not scored |
+
+Delivery questions are the largest group in the data and also match best. Damaged or missing items are the weak spot: they are only 1% of the data, and 23 questions are too few for a firm number.
+
+Method: questions were drawn from cleaned rows after the first 20,000, skipping any text already in the index and duplicates, with seed 42. They were embedded with the same MiniLM model and searched in the committed FAISS index.
+
+</details>
+
+<details>
+<summary><b>End-to-end evaluation script</b></summary>
+
+`evaluate_rag.py` runs questions through the full pipeline and reports latency, retrieval and text-overlap scores:
+
+```bash
+python evaluate_rag.py --sample-size 20 --top-k 5
+```
+
+The last committed run is a smoke test, not a benchmark. It used five questions that are already in the index, which is why the top score is 1.000, and all five replies came from the fallback rather than the LLM.
+
+| Metric                  |         Value |
+| ----------------------- | ------------: |
+| Sample Size             |             5 |
+| Successful Evaluations  |             5 |
+| Average Latency         | 0.653 seconds |
+| Average Top Score       |         1.000 |
+| Average Retrieved Count |          2.20 |
+| BLEU-like Score         |         0.512 |
+| ROUGE-L Score           |         0.821 |
+| Retrieval Success Rate  |         1.000 |
+
+Outputs: [`evaluation_details.csv`](evaluation_results/evaluation_details.csv), [`evaluation_metrics.json`](evaluation_results/evaluation_metrics.json) and [`evaluation_report.md`](evaluation_results/evaluation_report.md).
+
+</details>
+
+## The data
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/dark/categories.svg"><img src="docs/assets/light/categories.svg" alt="Support pairs by topic: delivery and shipping 35,111, other 29,278, general support 22,001, refunds and returns 14,538, account and Prime 12,190, devices and apps 8,506, damaged or missing 1,399." width="100%"></picture>
+
+The source is public customer support conversations from Twitter, filtered to AmazonHelp. Cleaning removes mentions and extra whitespace, normalises links, and leaves 123,023 of 123,561 question and answer pairs. The first 20,000 are indexed to keep the demo light.
+
+<details>
+<summary><b>Preprocessing, EDA and data files</b></summary>
 
 The preprocessing pipeline prepares the support data for embedding and retrieval.
 
@@ -199,10 +158,6 @@ Important files:
 * `processed_data/processed_amazon_support.csv`
 * `docs/preprocessing_pipeline.md`
 
----
-
-## Exploratory Data Analysis
-
 EDA was used to understand common customer support topics and support response patterns.
 
 EDA includes:
@@ -219,143 +174,25 @@ Important files and folders:
 * `eda_outputs/`
 * `docs/project_summary.md`
 
-Example issue categories:
+| File                                          | Description                                       |
+| --------------------------------------------- | ------------------------------------------------- |
+| `amazon_final_data.csv`                       | Filtered AmazonHelp support question-answer pairs |
+| `processed_data/processed_amazon_support.csv` | Cleaned and processed support corpus              |
+| `vector_store/metadata.csv`                   | Metadata used for retrieval                       |
+| `vector_store/faiss_index.bin`                | FAISS vector index                                |
 
-* Delivery and order tracking
-* Refunds
-* Product issues
-* Account issues
-* General support
+</details>
 
----
+## Monitoring
 
-## RAG Pipeline
+<img src="docs/assets/dashboard.png" alt="Monitoring dashboard from the Railway deployment: 5 requests, 0 failed, 6.55 s average latency, 0.816 average top score, 4.75 average rating from 4 ratings." width="100%">
 
-The RAG pipeline is implemented across:
+<sub>The dashboard on the Railway deployment during the project demo.</sub>
 
-* `embedder.py`
-* `build_index.py`
-* `rag_pipeline.py`
-* `llm_generator.py`
+Every request logs its latency, number of matches and top score. Users can rate answers from 1 to 5 through `/feedback`. The dashboard and the `/metrics` endpoint read from the same logs.
 
-### Embedding Model
-
-```text
-sentence-transformers/all-MiniLM-L6-v2
-```
-
-This model is lightweight, fast, and suitable for semantic similarity retrieval in a demo customer support system.
-
-### Vector Store
-
-The vector store is implemented with **FAISS**.
-
-Files:
-
-```text
-vector_store/faiss_index.bin
-vector_store/metadata.csv
-```
-
-### Retrieval
-
-The retriever embeds the user query and searches the FAISS index for similar historical support cases.
-
-Retrieval safety features:
-
-* Empty query handling
-* Top-k clamping
-* Invalid index handling
-* Duplicate retrieved-question removal
-* Minimum similarity threshold
-
-### Generation
-
-Retrieved support cases are inserted into a prompt and sent to an LLM through an OpenAI-compatible API.
-
-If generation fails, the system returns a fallback response based on the most relevant retrieved support answer instead of crashing.
-
----
-
-## API Endpoints
-
-The API is implemented in `api.py`.
-
-| Method | Endpoint     | Auth | Description                           |
-| ------ | ------------ | ---- | ------------------------------------- |
-| GET    | `/`          | No   | Root service status                   |
-| GET    | `/health`    | No   | Health check and pipeline status      |
-| POST   | `/ask`       | Yes  | Ask the chatbot a support question    |
-| POST   | `/feedback`  | Yes  | Submit user satisfaction feedback     |
-| GET    | `/metrics`   | Yes  | Return monitoring metrics as JSON     |
-| GET    | `/dashboard` | No   | Monitoring dashboard                  |
-| GET    | `/docs`      | No   | FastAPI interactive API documentation |
-
-Protected endpoints require:
-
-```text
-x-api-key: <APP_API_KEY>
-```
-
----
-
-## Example API Usage
-
-### Ask Endpoint - PowerShell
-
-```powershell
-Invoke-RestMethod `
-  -Uri "https://support-rag-chatbot-production.up.railway.app/ask" `
-  -Method Post `
-  -Headers @{"x-api-key"="YOUR_APP_API_KEY"} `
-  -ContentType "application/json" `
-  -Body '{"question":"Where is my order?","top_k":5}'
-```
-
-Example response includes:
-
-* Question
-* Generated answer
-* Retrieved support cases
-* Latency
-* Top similarity score
-* Retrieved count
-* Status
-
----
-
-### Feedback Endpoint - PowerShell
-
-```powershell
-Invoke-RestMethod `
-  -Uri "https://support-rag-chatbot-production.up.railway.app/feedback" `
-  -Method Post `
-  -Headers @{"x-api-key"="YOUR_APP_API_KEY"} `
-  -ContentType "application/json" `
-  -Body '{"question":"Where is my order?","answer":"Demo answer","rating":5,"comment":"Helpful"}'
-```
-
----
-
-### Metrics Endpoint - PowerShell
-
-```powershell
-Invoke-RestMethod `
-  -Uri "https://support-rag-chatbot-production.up.railway.app/metrics" `
-  -Headers @{"x-api-key"="YOUR_APP_API_KEY"}
-```
-
----
-
-## Monitoring Dashboard
-
-The project includes a lightweight monitoring dashboard available at:
-
-```text
-https://support-rag-chatbot-production.up.railway.app/dashboard
-```
-
-The dashboard tracks:
+<details>
+<summary><b>Everything the dashboard tracks</b></summary>
 
 * Total requests
 * Successful requests
@@ -381,40 +218,172 @@ Monitoring components:
 
 > This dashboard is a lightweight implemented monitoring dashboard for demo and academic purposes. In production, it can be extended using Azure Application Insights, Grafana, or Power BI.
 
----
+</details>
 
-## Evaluation Results
+## API
 
-Evaluation is implemented using:
+| Method | Endpoint     | Auth | Description                           |
+| ------ | ------------ | ---- | ------------------------------------- |
+| GET    | `/`          | No   | Root service status                   |
+| GET    | `/health`    | No   | Health check and pipeline status      |
+| POST   | `/ask`       | Yes  | Ask the chatbot a support question    |
+| POST   | `/feedback`  | Yes  | Submit user satisfaction feedback     |
+| GET    | `/metrics`   | Yes  | Return monitoring metrics as JSON     |
+| GET    | `/dashboard` | No   | Monitoring dashboard                  |
+| GET    | `/docs`      | No   | FastAPI interactive API documentation |
+
+Protected endpoints need an `x-api-key` header. Questions are limited to 3 to 1,000 characters and `top_k` to 1 to 10.
 
 ```bash
-python evaluate_rag.py --sample-size 20 --top-k 5
+curl -X POST http://127.0.0.1:8000/ask \
+  -H "x-api-key: demo-key" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Where is my order?", "top_k": 5}'
 ```
 
-Output files:
+<details>
+<summary><b>PowerShell examples for every endpoint</b></summary>
 
-* `evaluation_results/evaluation_details.csv`
-* `evaluation_results/evaluation_metrics.json`
-* `evaluation_results/evaluation_report.md`
+**Ask Endpoint (PowerShell)**
 
-Latest evaluation metrics:
+```powershell
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/ask" `
+  -Method Post `
+  -Headers @{"x-api-key"="YOUR_APP_API_KEY"} `
+  -ContentType "application/json" `
+  -Body '{"question":"Where is my order?","top_k":5}'
+```
 
-| Metric                  |         Value |
-| ----------------------- | ------------: |
-| Sample Size             |             5 |
-| Successful Evaluations  |             5 |
-| Average Latency         | 0.653 seconds |
-| Average Top Score       |         1.000 |
-| Average Retrieved Count |          2.20 |
-| BLEU-like Score         |         0.512 |
-| ROUGE-L Score           |         0.821 |
-| Retrieval Success Rate  |         1.000 |
+Example response includes:
 
-> Evaluation is simplified for academic/demo purposes. BLEU-like and ROUGE-L provide a quick quality sanity check, but production evaluation should include unseen questions and human relevance scoring.
+* Question
+* Generated answer
+* Retrieved support cases
+* Latency
+* Top similarity score
+* Retrieved count
+* Status
 
----
 
-## MLOps and Re-indexing
+**Feedback Endpoint (PowerShell)**
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/feedback" `
+  -Method Post `
+  -Headers @{"x-api-key"="YOUR_APP_API_KEY"} `
+  -ContentType "application/json" `
+  -Body '{"question":"Where is my order?","answer":"Demo answer","rating":5,"comment":"Helpful"}'
+```
+
+
+**Metrics Endpoint (PowerShell)**
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/metrics" `
+  -Headers @{"x-api-key"="YOUR_APP_API_KEY"}
+```
+
+</details>
+
+## Run it
+
+```bash
+git clone https://github.com/karimsamer100/Customer-Support-RAG-Powered-Intelligent-Chatbot.git
+cd Customer-Support-RAG-Powered-Intelligent-Chatbot
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cp .env.example .env            # Windows: copy .env.example .env
+```
+
+Fill in `.env`, then start the API. The FAISS index is already in the repo, so there is nothing to build first.
+
+```bash
+uvicorn api:app --host 0.0.0.0 --port 8000
+```
+
+Open `http://127.0.0.1:8000/docs` for the interactive API or `/dashboard` for monitoring. To see it inside a support page, open [`support_portal_demo/index.html`](support_portal_demo/index.html).
+
+### Docker
+
+```bash
+docker build -t support-rag-chatbot .
+docker run -p 8000:8000 --env-file .env support-rag-chatbot
+```
+
+<details>
+<summary><b>Environment variables</b></summary>
+
+| Variable       | Description                                                 |
+| -------------- | ----------------------------------------------------------- |
+| `APP_API_KEY`  | API key used to protect `/ask`, `/feedback`, and `/metrics` |
+| `LLM_API_KEY`  | LLM provider API key                                        |
+| `LLM_BASE_URL` | OpenAI-compatible LLM base URL                              |
+| `LLM_MODEL`    | LLM model name                                              |
+| `ENVIRONMENT`  | `development` or `production`                               |
+
+Example:
+
+```env
+LLM_API_KEY=your_llm_api_key_here
+LLM_BASE_URL=https://api.example.com/v1
+LLM_MODEL=your_model_name_here
+APP_API_KEY=demo-key
+ENVIRONMENT=development
+```
+
+</details>
+
+<details>
+<summary><b>Rebuild the index</b></summary>
+
+```bash
+python build_index.py
+```
+
+or:
+
+```bash
+python refresh_index.py
+```
+
+In production this can be scheduled with cron, GitHub Actions, Azure Functions or Azure ML pipelines.
+
+</details>
+
+## Deployment
+
+The API was deployed on **Railway** from this Dockerfile, with a public HTTPS endpoint, environment variables and a health check. The same container is set up for other hosts:
+
+- **Render:** [`render.yaml`](render.yaml) is included, with `/health` as the health check path.
+- **Azure App Service:** not deployed, but the steps are in the [Azure guide](docs/azure_deployment_guide.md).
+
+<details>
+<summary><b>Security</b></summary>
+
+Implemented security:
+
+* Protected endpoints use `x-api-key`
+* Secrets are stored in environment variables
+* `.env` is ignored by Git
+* `.env.example` is provided safely
+* Runtime logs are ignored
+* API keys are not hardcoded
+
+Important:
+
+* Do not commit `.env`
+* Do not commit real API keys
+* Rotate any leaked keys
+* Use Azure AD / Microsoft Entra ID for enterprise production
+
+</details>
+
+<details>
+<summary><b>MLOps and optional MLflow tracking</b></summary>
 
 The project includes lightweight MLOps utilities.
 
@@ -426,7 +395,7 @@ The project includes lightweight MLOps utilities.
 | Optional MLflow tracking | `mlflow_tracking.py`  | Logs evaluation metrics to MLflow if installed |
 | Re-indexing script       | `refresh_index.py`    | Rebuilds the FAISS vector index                |
 
-### Optional MLflow Tracking
+**Optional MLflow tracking**
 
 ```bash
 python mlflow_tracking.py
@@ -434,85 +403,106 @@ python mlflow_tracking.py
 
 If MLflow is installed, metrics are logged to MLflow. If not, a fallback tracking JSON is generated.
 
-### Manual Index Refresh
+</details>
 
-```bash
-python refresh_index.py
-```
+## Limits and next steps
 
-In a production environment, this process can be scheduled using cron, GitHub Actions, Azure Functions, or Azure ML pipelines.
+* The current corpus mainly uses historical support conversations.
+* FAQ, manual, and full knowledge base ingestion are future enhancements.
+* The FAISS index uses a subset of the processed corpus for demo efficiency.
+* The search is tested on unseen questions, but reply quality still needs human scoring.
+* Conversation memory is not implemented.
+* Azure AD is not implemented; API key authentication is used for demo security.
+* Scheduled retraining is not automated yet; manual re-indexing is implemented.
+* Production observability can be improved with Azure Application Insights, Grafana, or Power BI.
 
----
+<details>
+<summary><b>Future work</b></summary>
 
-## Deployment
+* Add FAQ, product manuals, and knowledge base documents
+* Add conversation memory
+* Add LangChain memory if required later
+* Deploy on Azure App Service
+* Add Azure AD / Microsoft Entra ID authentication
+* Add CI/CD pipeline
+* Add scheduled embedding refresh
+* Add advanced monitoring with Azure Application Insights or Grafana
+* Add human review workflow
+* Extend the unseen-question evaluation to the generated replies
+* Integrate with a real support ticket backend
 
-The application is deployed publicly using **Railway** and is also prepared for Docker, Render, and Azure App Service deployment.
+</details>
 
-### Railway Deployment
+<details>
+<summary><b>Expected business impact</b></summary>
 
-Live service:
+| KPI                    | Expected Impact                               |
+| ---------------------- | --------------------------------------------- |
+| First Response Time    | Faster answers for repeated support questions |
+| Ticket Deflection Rate | Reduces repetitive tickets handled by agents  |
+| Agent Productivity     | Allows agents to focus on complex issues      |
+| Customer Satisfaction  | Improves speed and consistency of support     |
+| Support Cost           | Reduces operational load through automation   |
+
+These are the expected effects of such a system, not measured results.
+
+</details>
+
+## Documentation
+
+- [Final report (PDF)](docs/Customer_Support_RAG_Final_Report.pdf)
+- [Presentation (PPTX)](docs/RAG_Chatbot_Presentation.pptx)
+- [Model pipeline](docs/model_pipeline.md) · [Preprocessing](docs/preprocessing_pipeline.md) · [Evaluation](docs/evaluation_report.md) · [Monitoring](docs/mlops_monitoring_plan.md) · [Security](docs/deployment_security.md) · [Portal integration](docs/support_portal_integration.md)
+
+<details>
+<summary><b>Demo resources</b></summary>
+
+| File                                      | Purpose                    |
+| ----------------------------------------- | -------------------------- |
+| `docs/project_summary.md`                 | Short project explanation  |
+| `docs/demo_script.md`                     | Speaking script for demo   |
+| `docs/final_demo_commands.md`             | API demo commands          |
+| `docs/final_submission_checklist.md`      | Final submission checklist |
+| `evaluation_results/evaluation_report.md` | Model evaluation report    |
+| `PRESENTATION_OUTLINE.md`                 | Slide outline              |
+| `docs/business_kpi_impact.md`             | Business KPI analysis      |
+
+</details>
+
+<details>
+<summary><b>Project milestones</b></summary>
+
+| Milestone   | Requirement                 | Project Status                                                |
+| ----------- | --------------------------- | ------------------------------------------------------------- |
+| Milestone 1 | Data ingestion              | Implemented using historical AmazonHelp support conversations |
+| Milestone 1 | Text preprocessing          | Implemented with cleaning and processed corpus generation     |
+| Milestone 1 | EDA                         | Implemented using notebooks and EDA outputs                   |
+| Milestone 1 | Processed corpus            | Available in `processed_data/`                                |
+| Milestone 1 | Preprocessing documentation | Available in `docs/preprocessing_pipeline.md`                 |
+| Milestone 2 | Vector store                | Implemented using FAISS                                       |
+| Milestone 2 | RAG pipeline                | Implemented using SentenceTransformer + FAISS + LLM           |
+| Milestone 2 | Evaluation                  | Implemented using `evaluate_rag.py` and `evaluation_results/` |
+| Milestone 2 | Optimization                | Similarity threshold, top-k retrieval, fallback handling      |
+| Milestone 3 | REST API                    | Implemented using FastAPI                                     |
+| Milestone 3 | Workflow integration        | Demo support portal included                                  |
+| Milestone 3 | Security                    | Implemented using `x-api-key` authentication                  |
+| Milestone 3 | Deployment                  | Deployed on Railway; Azure deployment guide included |
+| Milestone 4 | MLflow tracking             | Optional helper implemented in `mlflow_tracking.py`           |
+| Milestone 4 | Monitoring dashboard        | Implemented through `/dashboard`                              |
+| Milestone 4 | Accuracy/latency monitoring | Implemented through `/metrics` and evaluation reports         |
+| Milestone 4 | User satisfaction tracking  | Implemented through `/feedback`                               |
+| Milestone 4 | Retraining mechanism        | Manual re-indexing implemented using `refresh_index.py`       |
+| Milestone 5 | Final documentation         | README and docs folder included                               |
+| Milestone 5 | Demo presentation outline   | Included in `PRESENTATION_OUTLINE.md`                         |
+| Milestone 5 | Business KPI impact         | Included in `docs/business_kpi_impact.md`                     |
+
+</details>
+
+<details>
+<summary><b>Project structure</b></summary>
 
 ```text
-https://support-rag-chatbot-production.up.railway.app
-```
-
-Railway deployment includes:
-
-* Docker-based build
-* Public HTTPS endpoint
-* Environment variables
-* Health check endpoint
-* API key protected endpoints
-* Monitoring dashboard
-* Feedback endpoint
-
----
-
-### Docker Deployment
-
-```bash
-docker build -t support-rag-chatbot .
-docker run -p 8000:8000 --env-file .env support-rag-chatbot
-```
-
----
-
-### Render Deployment
-
-The repository includes:
-
-```text
-render.yaml
-```
-
-Render can deploy the same Dockerized service using environment variables and `/health` as a health check path.
-
----
-
-### Azure App Service Readiness
-
-Azure deployment is documented in:
-
-```text
-docs/azure_deployment_guide.md
-```
-
-The codebase is ready for Docker-based deployment to Azure App Service. The same containerized application can be migrated to Azure by configuring:
-
-* Azure App Service
-* Environment variables
-* Health check path `/health`
-* API key authentication
-* Optional Azure AD / Microsoft Entra ID authentication
-
-> Due to Azure subscription constraints, the live demo deployment was hosted on Railway. Azure deployment documentation is included to demonstrate cloud readiness and migration path.
-
----
-
-## Project Structure
-
-```text
-GRAD_PROJECT/
+.
 ├── api.py
 ├── rag_pipeline.py
 ├── llm_generator.py
@@ -549,6 +539,9 @@ GRAD_PROJECT/
 │   └── top_question_words.png
 │
 ├── docs/
+│   ├── assets/
+│   ├── Customer_Support_RAG_Final_Report.pdf
+│   ├── RAG_Chatbot_Presentation.pptx
 │   ├── project_summary.md
 │   ├── demo_script.md
 │   ├── demo_checklist.md
@@ -576,216 +569,14 @@ GRAD_PROJECT/
 └── PRESENTATION_OUTLINE.md
 ```
 
----
-
-## Setup Instructions
-
-### 1. Create Virtual Environment
-
-Windows PowerShell:
-
-```powershell
-python -m venv venv
-venv\Scripts\Activate.ps1
-```
-
-Linux/macOS:
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
+</details>
 
 ---
 
-### 2. Install Requirements
+<div align="center">
 
-```bash
-pip install -r requirements.txt
-```
+**Karim Samer** · Computer Engineering
 
----
+*Graduation project, Digital Egypt Pioneers Initiative (DEPI)*
 
-### 3. Create `.env`
-
-Windows:
-
-```powershell
-copy .env.example .env
-```
-
-Linux/macOS:
-
-```bash
-cp .env.example .env
-```
-
-Fill in the required environment variables.
-
----
-
-## Environment Variables
-
-| Variable       | Description                                                 |
-| -------------- | ----------------------------------------------------------- |
-| `APP_API_KEY`  | API key used to protect `/ask`, `/feedback`, and `/metrics` |
-| `LLM_API_KEY`  | LLM provider API key                                        |
-| `LLM_BASE_URL` | OpenAI-compatible LLM base URL                              |
-| `LLM_MODEL`    | LLM model name                                              |
-| `ENVIRONMENT`  | `development` or `production`                               |
-
-Example:
-
-```env
-LLM_API_KEY=your_llm_api_key_here
-LLM_BASE_URL=https://api.example.com/v1
-LLM_MODEL=your_model_name_here
-APP_API_KEY=demo-key
-ENVIRONMENT=development
-```
-
----
-
-## Run Locally
-
-### Build or Refresh Vector Index
-
-```bash
-python build_index.py
-```
-
-or:
-
-```bash
-python refresh_index.py
-```
-
----
-
-### Start API
-
-```bash
-uvicorn api:app --host 0.0.0.0 --port 8000 --reload
-```
-
-Open:
-
-```text
-http://127.0.0.1:8000
-```
-
----
-
-### Health Check
-
-```text
-http://127.0.0.1:8000/health
-```
-
----
-
-### Local Dashboard
-
-```text
-http://127.0.0.1:8000/dashboard
-```
-
----
-
-## Support Portal Demo
-
-A simple support portal integration demo is included in:
-
-```text
-support_portal_demo/index.html
-```
-
-It demonstrates how a business support portal can:
-
-* Send customer questions to `/ask`
-* Display chatbot answers
-* Show retrieval metadata
-* Submit feedback to `/feedback`
-
----
-
-## Security Notes
-
-Implemented security:
-
-* Protected endpoints use `x-api-key`
-* Secrets are stored in environment variables
-* `.env` is ignored by Git
-* `.env.example` is provided safely
-* Runtime logs are ignored
-* API keys are not hardcoded
-
-Important:
-
-* Do not commit `.env`
-* Do not commit real API keys
-* Rotate any leaked keys
-* Use Azure AD / Microsoft Entra ID for enterprise production
-
----
-
-## Business KPI Impact
-
-| KPI                    | Expected Impact                               |
-| ---------------------- | --------------------------------------------- |
-| First Response Time    | Faster answers for repeated support questions |
-| Ticket Deflection Rate | Reduces repetitive tickets handled by agents  |
-| Agent Productivity     | Allows agents to focus on complex issues      |
-| Customer Satisfaction  | Improves speed and consistency of support     |
-| Support Cost           | Reduces operational load through automation   |
-
----
-
-## Limitations
-
-* The current corpus mainly uses historical support conversations.
-* FAQ, manual, and full knowledge base ingestion are future enhancements.
-* The FAISS index uses a subset of the processed corpus for demo efficiency.
-* Evaluation is simplified and should be extended with human scoring.
-* Conversation memory is not implemented.
-* Azure AD is not implemented; API key authentication is used for demo security.
-* Scheduled retraining is not automated yet; manual re-indexing is implemented.
-* Production observability can be improved with Azure Application Insights, Grafana, or Power BI.
-
----
-
-## Future Work
-
-* Add FAQ, product manuals, and knowledge base documents
-* Add conversation memory
-* Add LangChain memory if required later
-* Deploy on Azure App Service
-* Add Azure AD / Microsoft Entra ID authentication
-* Add CI/CD pipeline
-* Add scheduled embedding refresh
-* Add advanced monitoring with Azure Application Insights or Grafana
-* Add human review workflow
-* Add advanced evaluation with unseen questions
-* Integrate with a real support ticket backend
-
----
-
-## Final Demo Resources
-
-| File                                      | Purpose                    |
-| ----------------------------------------- | -------------------------- |
-| `docs/project_summary.md`                 | Short project explanation  |
-| `docs/demo_script.md`                     | Speaking script for demo   |
-| `docs/final_demo_commands.md`             | API demo commands          |
-| `docs/final_submission_checklist.md`      | Final submission checklist |
-| `evaluation_results/evaluation_report.md` | Model evaluation report    |
-| `PRESENTATION_OUTLINE.md`                 | Slide outline              |
-| `docs/business_kpi_impact.md`             | Business KPI analysis      |
-
----
-
-## Conclusion
-
-This project demonstrates a complete RAG-powered customer support chatbot workflow: data preprocessing, semantic vector search, LLM answer generation, REST API access, public cloud deployment, monitoring dashboard, feedback collection, evaluation, Docker deployment, and lightweight MLOps support.
-
-It is suitable for an academic/demo submission and provides a strong foundation for future enterprise deployment on Azure or other cloud platforms.
+</div>
